@@ -1,0 +1,10 @@
+{
+  "display": {
+    "icon": {"item": "jjkseal:prison_cube"},
+    "title": "Сильнейший всех времён",
+    "description": "Самостоятельно вырваться из куба запечатывания",
+    "background": "minecraft:textures/gui/advancements/backgrounds/end.png",
+    "frame": "challenge", "show_toast": true, "announce_to_chat": true, "hidden": false
+  },
+  "criteria": {"done": {"trigger": "minecraft:impossible"}}
+}

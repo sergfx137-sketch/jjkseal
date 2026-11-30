@@ -1,0 +1,25 @@
+package com.example.jjkseal.client;
+
+import com.example.jjkseal.JJKSeal;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+@Mod.EventBusSubscriber(modid = JJKSeal.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    public static final KeyMapping ABILITY = new KeyMapping("key.jjkseal.ability",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.jjkseal");
+
+    @SubscribeEvent
+    public static void keys(RegisterKeyMappingsEvent event) { event.register(ABILITY); }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(JJKSeal.CUBE_KEEPER.get(), KeeperRenderer::new);
+    }
+}
