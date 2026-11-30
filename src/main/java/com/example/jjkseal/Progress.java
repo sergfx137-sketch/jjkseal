@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.UUID;
 
@@ -61,6 +62,24 @@ public final class Progress {
         }
         Mana.data(p).putInt("jjk_level", level);
         Mana.data(p).putInt("jjk_xp", xp);
+    }
+
+    /** Команда админа: установить уровень (очки выдаются отдельно). */
+    public static void setLevel(ServerPlayer p, int level) {
+        Mana.data(p).putInt("jjk_level", Math.max(1, Math.min(1000, level)));
+        Mana.data(p).putInt("jjk_xp", 0);
+        sync(p);
+    }
+
+    /** Команда админа: добавить очки прокачки. */
+    public static void givePoints(ServerPlayer p, int amount) {
+        Mana.data(p).putInt("jjk_points", Math.min(1000000, points(p) + amount));
+        sync(p);
+    }
+
+    /** Обновляет меню, если оно открыто у игрока. */
+    private static void sync(ServerPlayer p) {
+        Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Network.MenuData(snapshot(p), false));
     }
 
     public static void upgradeStat(ServerPlayer p, Stat s) {

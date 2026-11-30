@@ -39,6 +39,25 @@ public final class Commands123 {
                                     reply(c, "Мана " + p.getName().getString() + ": " + level);
                                     return 1;
                                 }))))
+                .then(Commands.literal("level").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 1000))
+                                .executes(c -> {
+                                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                                    Progress.setLevel(p, IntegerArgumentType.getInteger(c, "level"));
+                                    reply(c, "Уровень " + p.getName().getString() + ": " + Progress.level(p));
+                                    p.sendSystemMessage(Component.literal("Ваш уровень: " + Progress.level(p)));
+                                    return 1;
+                                }))))
+                .then(Commands.literal("points").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))
+                                .executes(c -> {
+                                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                                    int amount = IntegerArgumentType.getInteger(c, "amount");
+                                    Progress.givePoints(p, amount);
+                                    reply(c, p.getName().getString() + ": +" + amount + " очков, всего " + Progress.points(p));
+                                    p.sendSystemMessage(Component.literal("Вы получили очки прокачки: " + amount));
+                                    return 1;
+                                }))))
                 .then(Commands.literal("resetcube").executes(Commands123::resetCube)));
 
         d.register(Commands.literal("mana").executes(c -> {
