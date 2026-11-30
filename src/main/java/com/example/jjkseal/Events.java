@@ -4,6 +4,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -74,9 +76,26 @@ public final class Events {
         }
     }
 
+    // характеристика «Защита»
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void defense(LivingHurtEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setAmount(event.getAmount() * (1 - 0.02F * Progress.stat(p, Stat.DEFENSE)));
+        }
+    }
+
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) {
+            Progress.apply(p);
+            p.setHealth(p.getMaxHealth());
+        }
+    }
+
     @SubscribeEvent
     public static void hurt(LivingHurtEvent event) {
-        if (event.getSource().getDirectEntity() instanceof ServerPlayer p && Abilities.active(Abilities.FLASH, p)) {
+        if (event.getSource().getDirectEntity() instanceof ServerPlayer p && !Abilities.casting
+                && Abilities.active(Abilities.FLASH, p)) {
             Abilities.FLASH.remove(p.getUUID());
             event.setAmount(event.getAmount() * 2.5F);
             p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH,
@@ -89,10 +108,15 @@ public final class Events {
         LivingEntity dead = event.getEntity();
         if (dead.level().isClientSide) return;
         if (SealManager.isSealed(dead)) SealData.get(dead.getServer()).clearSeal();
-        // прокачка маны: монстр +1, игрок +5
-        if (event.getSource().getEntity() instanceof ServerPlayer killer && killer != dead) {
+        // монстр: +1 мана, +1 очко прокачки и опыт; игрок: +5 маны. Убийства волков идут хозяину
+        Entity source = event.getSource().getEntity();
+        if (source instanceof TamableAnimal pet) source = pet.getOwner();
+        if (source instanceof ServerPlayer killer && killer != dead) {
             if (dead instanceof Player) Mana.add(killer, 5);
-            else if (dead instanceof Enemy) Mana.add(killer, 1);
+            else if (dead instanceof Enemy) {
+                Mana.add(killer, 1);
+                Progress.rewardKill(killer, dead.getMaxHealth());
+            }
         }
     }
 
@@ -127,6 +151,7 @@ public final class Events {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Progress.apply(p);
         SealData d = SealData.get(p.server);
         String key = p.getUUID().toString();
         if (d.pending.contains(key)) {

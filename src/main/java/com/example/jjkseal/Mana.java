@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Уровень маны и класс игрока. Сохраняются после смерти (тег PlayerPersisted). */
 public final class Mana {
-    private static CompoundTag data(Player player) {
+    static CompoundTag data(Player player) {
         CompoundTag root = player.getPersistentData();
         if (!root.contains(Player.PERSISTED_NBT_TAG)) root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
         return root.getCompound(Player.PERSISTED_NBT_TAG);

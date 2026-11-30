@@ -4,6 +4,7 @@
   "item.jjkseal.cube_keeper_spawn_egg": "Яйцо хранителя куба",
   "block.jjkseal.void_wall": "Стена пустоты",
   "entity.jjkseal.cube_keeper": "Хранитель куба",
-  "key.jjkseal.ability": "Техника класса",
+  "key.jjkseal.ability": "Способность",
+  "key.jjkseal.menu": "Меню прокачки",
   "key.categories.jjkseal": "JJK Seal"
 }

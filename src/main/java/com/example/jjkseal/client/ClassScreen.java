@@ -1,5 +1,6 @@
 package com.example.jjkseal.client;
 
+import com.example.jjkseal.Ability;
 import com.example.jjkseal.JJKClass;
 import com.example.jjkseal.Network;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +21,8 @@ public class ClassScreen extends Screen {
                         onClose();
                     })
                     .bounds(width / 2 - 100, y, 200, 20)
-                    .tooltip(Tooltip.create(Component.literal(type.description)))
+                    .tooltip(Tooltip.create(Component.literal(String.join(", ",
+                            Ability.of(type).stream().map(a -> a.title).toList()))))
                     .build());
             y += 24;
         }

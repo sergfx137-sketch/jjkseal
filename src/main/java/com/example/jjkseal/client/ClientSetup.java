@@ -15,8 +15,14 @@ public final class ClientSetup {
     public static final KeyMapping ABILITY = new KeyMapping("key.jjkseal.ability",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.jjkseal");
 
+    public static final KeyMapping MENU = new KeyMapping("key.jjkseal.menu",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.jjkseal");
+
     @SubscribeEvent
-    public static void keys(RegisterKeyMappingsEvent event) { event.register(ABILITY); }
+    public static void keys(RegisterKeyMappingsEvent event) {
+        event.register(ABILITY);
+        event.register(MENU);
+    }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
