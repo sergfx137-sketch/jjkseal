@@ -42,6 +42,9 @@ public class JJKSeal {
     public static final RegistryObject<EntityType<CubeKeeper>> CUBE_KEEPER = ENTITIES.register("cube_keeper",
             () -> EntityType.Builder.of(CubeKeeper::new, MobCategory.MISC).sized(0.6F, 1.95F).build("cube_keeper"));
 
+    public static final RegistryObject<EntityType<Mahoraga>> MAHORAGA = ENTITIES.register("mahoraga",
+            () -> EntityType.Builder.of(Mahoraga::new, MobCategory.MISC).sized(1.9F, 3.8F).fireImmune().build("mahoraga"));
+
     public static final RegistryObject<Item> KEEPER_EGG = ITEMS.register("cube_keeper_spawn_egg",
             () -> new ForgeSpawnEggItem(CUBE_KEEPER, 0x111118, 0x7B3FE4, new Item.Properties()));
 
@@ -56,6 +59,7 @@ public class JJKSeal {
     }
 
     private void attributes(EntityAttributeCreationEvent event) {
+        event.put(MAHORAGA.get(), Mahoraga.attributes().build());
         event.put(CUBE_KEEPER.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.0D).build());
     }
 

@@ -142,6 +142,16 @@ public final class Domains {
         List<LivingEntity> inside = Abilities.around(p, d.center, d.radius).stream()
                 .filter(e -> e.position().distanceTo(d.center) <= d.radius && !SealManager.isSealed(e))
                 .toList();
+        if (c.ability() == Ability.SHRINE_DOMAIN) {
+            // случайные разрезы по всему куполу
+            for (int i = 0; i < 10; i++) {
+                double rx = (d.level.random.nextDouble() - 0.5) * d.radius * 1.6;
+                double ry = d.level.random.nextDouble() * d.radius * 0.6;
+                double rz = (d.level.random.nextDouble() - 0.5) * d.radius * 1.6;
+                d.level.sendParticles(ParticleTypes.SWEEP_ATTACK, d.center.x + rx, d.center.y + ry, d.center.z + rz,
+                        1, 0, 0, 0, 0);
+            }
+        }
         for (LivingEntity e : inside) {
             switch (c.ability()) {
                 case VOID -> {
@@ -210,5 +220,16 @@ public final class Domains {
             viewer.connection.send(new ClientboundSetTitleTextPacket(Component.literal("Расширение территории")));
         }
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 3, 0.5F);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3, 0.6F);
+        // территория расходится от центра за полсекунды, потом остаётся тёмный купол
+        for (int step = 1; step <= 10; step++) {
+            final int s = step;
+            Scheduler.later(step, () -> sphere(level, center, radius * s / 10, particle(c.ability()), 60 + s * 14));
+        }
+        for (int i = 0; i < 60; i++) {
+            double ang = i * Math.PI / 30;
+            level.sendParticles(ParticleTypes.SQUID_INK, center.x + Math.cos(ang) * radius * 0.5, center.y + 0.1,
+                    center.z + Math.sin(ang) * radius * 0.5, 1, 0, 0.3, 0, 0.02);
+        }
     }
 }

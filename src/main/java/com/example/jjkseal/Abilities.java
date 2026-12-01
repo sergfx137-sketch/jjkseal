@@ -69,8 +69,7 @@ public final class Abilities {
             return;
         }
         COOLDOWN.put(key, now + ability.cooldownTicks(Progress.rank(p, ability)));
-        p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDERMAN_TELEPORT,
-                SoundSource.PLAYERS, 1, 0.7F);
+        Fx.aura(p, ability);
         say(p, ability.title);
     }
 
@@ -231,6 +230,16 @@ public final class Abilities {
                     burst(c, e.position(), ParticleTypes.EXPLOSION);
                 }
             }
+            case MAHORAGA -> {
+                Mahoraga m = JJKSeal.MAHORAGA.get().create(level);
+                if (m == null) return false;
+                m.moveTo(p.getX() + look.x * 3, p.getY(), p.getZ() + look.z * 3, p.getYRot(), 0);
+                m.setOwner(p, rank, c.time(800));
+                level.addFreshEntity(m);
+                burst(c, m.position(), ParticleTypes.SQUID_INK);
+                burst(c, m.position(), ParticleTypes.END_ROD);
+                level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 2, 0.6F);
+            }
             case VOID_QUICK, SHRINE_QUICK, YUJI_QUICK -> Domains.quick(c);
             case VOID, SHRINE_DOMAIN, SHADOW_QUICK, SHADOW_DOMAIN, YUJI_DOMAIN -> Domains.open(c);
         }
@@ -390,7 +399,7 @@ public final class Abilities {
     }
 
     static boolean valid(ServerPlayer p, LivingEntity e) {
-        return e != p && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
+        return e != p && !(e instanceof Mahoraga) && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
                 && !(e instanceof TamableAnimal pet && pet.isOwnedBy(p));
     }
 

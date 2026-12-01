@@ -26,6 +26,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(JJKSeal.MAHORAGA.get(), MahoragaRenderer::new);
         event.registerEntityRenderer(JJKSeal.CUBE_KEEPER.get(), KeeperRenderer::new);
     }
 }
