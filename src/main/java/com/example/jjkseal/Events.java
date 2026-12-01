@@ -32,6 +32,7 @@ public final class Events {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
         Scheduler.tick();
+        Domains.tick(server);
         SealManager.tick(server);
         if (server.getTickCount() % 10 == 0) removeCopies(server);
     }
@@ -97,7 +98,7 @@ public final class Events {
         if (event.getSource().getDirectEntity() instanceof ServerPlayer p && !Abilities.casting
                 && Abilities.active(Abilities.FLASH, p)) {
             Abilities.FLASH.remove(p.getUUID());
-            event.setAmount(event.getAmount() * 2.5F);
+            event.setAmount(event.getAmount() * Abilities.FLASH_POWER.getOrDefault(p.getUUID(), 2.5F));
             p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH,
                     event.getEntity().getX(), event.getEntity().getY() + 1, event.getEntity().getZ(), 1, 0, 0, 0, 0);
         }

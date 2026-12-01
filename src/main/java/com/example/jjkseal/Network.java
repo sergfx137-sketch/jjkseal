@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JJKSeal.MODID, "main"), () -> "2", "2"::equals, "2"::equals);
+            new ResourceLocation(JJKSeal.MODID, "main"), () -> "3", "3"::equals, "3"::equals);
 
     public static final int OPEN_MENU = 0;
     public static final int UPGRADE_STAT = 1;

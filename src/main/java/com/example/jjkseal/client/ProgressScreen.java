@@ -31,7 +31,7 @@ public class ProgressScreen extends Screen {
         rebuildWidgets();
     }
 
-    private int top() { return Math.max(4, height / 2 - 105); }
+    private int top() { return Math.max(2, height / 2 - 120); }
 
     @Override
     protected void init() {
@@ -72,7 +72,8 @@ public class ProgressScreen extends Screen {
                 String label = (selected ? "> " : "") + a.title
                         + (unlocked ? " [" + rank + "/" + Ability.MAX_RANK + "]" : " (ур. " + a.requiredLevel + ")");
                 Component tip = Component.literal(a.description + "\nНужен уровень: " + a.requiredLevel
-                        + "\nПерезарядка: " + a.cooldownSeconds + " с"
+                        + "\nПерезарядка: " + a.cooldownTicks(Math.max(1, rank)) / 20 + " с"
+                        + "\n" + a.rankPerks()
                         + (mine ? "" : "\nЭто способность другого класса"));
 
                 Button pick = button(label, x - 105, y, 186, () -> send(Network.SELECT_ABILITY, a.ordinal()));
@@ -81,8 +82,8 @@ public class ProgressScreen extends Screen {
 
                 Button plus = button("+", x + 85, y, 20, () -> send(Network.UPGRADE_ABILITY, a.ordinal()));
                 plus.active = mine && unlocked && rank < Ability.MAX_RANK && data.getInt("points") >= 2;
-                plus.setTooltip(Tooltip.create(Component.literal("+20% силы способности (2 очка)")));
-                y += 24;
+                plus.setTooltip(Tooltip.create(Component.literal("Ранг выше: +20% урона, +10% радиуса и длительности,\n-7% перезарядки, больше частиц (2 очка)")));
+                y += 22;
             }
         }
     }
