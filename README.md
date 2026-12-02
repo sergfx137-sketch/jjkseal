@@ -1,9 +1,12 @@
 # JJK Seal — Forge 1.20.1
 
+## Нужен GeckoLib
+Мод требует **GeckoLib 4.4.9+ для Forge 1.20.1** (положите его в `mods` рядом, на сервере и у игроков).
+
 ## Сборка
 1. Установите JDK 17.
 2. В папке проекта: `gradlew.bat build` (Windows) или `./gradlew build` (Linux/Mac). Нужен интернет, первый раз 5-15 минут.
-3. Файл `build/libs/jjkseal-1.4.0.jar` положите в папку `mods` (на сервере и у каждого игрока), Forge 47.2.0 или новее.
+3. Файл `build/libs/jjkseal-1.5.0.jar` положите в папку `mods` (на сервере и у каждого игрока), Forge 47.2.0 или новее.
 
 Без установки Java: залейте проект на GitHub, вкладка Actions -> build, jar появится в Artifacts.
 

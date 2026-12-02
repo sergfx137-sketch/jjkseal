@@ -12,12 +12,21 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.Level;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /** Божественный генерал Махорага: адаптируется к любому типу урона. */
-public class Mahoraga extends IronGolem {
+public class Mahoraga extends IronGolem implements GeoEntity {
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private UUID ownerId;
     private final Map<String, Integer> adapt = new HashMap<>();
 
@@ -56,6 +65,18 @@ public class Mahoraga extends IronGolem {
         return super.hurt(source, amount * (1 - reduction));
     }
 
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 4, state -> {
+            if (getAttackTick() > 0) return state.setAndContinue(RawAnimation.begin().thenPlay("animation.mahoraga.attack"));
+            if (state.isMoving()) return state.setAndContinue(RawAnimation.begin().thenLoop("animation.mahoraga.walk"));
+            return state.setAndContinue(RawAnimation.begin().thenLoop("animation.mahoraga.idle"));
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
+
     private ServerPlayer owner() {
         return ownerId == null || getServer() == null ? null : getServer().getPlayerList().getPlayer(ownerId);
     }
@@ -67,15 +88,6 @@ public class Mahoraga extends IronGolem {
         ServerPlayer owner = owner();
         if (owner == null || !owner.isAlive()) { discard(); return; }
         var level = (net.minecraft.server.level.ServerLevel) level();
-        // колесо над головой
-        if (tickCount % 2 == 0) {
-            double a = tickCount * 0.35;
-            for (int i = 0; i < 8; i++) {
-                double b = a + i * Math.PI / 4;
-                level.sendParticles(ParticleTypes.END_ROD, getX() + Math.cos(b) * 0.9, getY() + 3.9 + Math.sin(b) * 0.9,
-                        getZ(), 1, 0, 0, 0, 0);
-            }
-        }
         if (tickCount % 10 == 0 && (getTarget() == null || !getTarget().isAlive())) {
             LivingEntity t = owner.getLastHurtByMob() != null ? owner.getLastHurtByMob() : owner.getLastHurtMob();
             if (t == null || !t.isAlive() || t == this) {
