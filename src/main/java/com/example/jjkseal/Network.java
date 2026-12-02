@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JJKSeal.MODID, "main"), () -> "3", "3"::equals, "3"::equals);
+            new ResourceLocation(JJKSeal.MODID, "main"), () -> "4", "4"::equals, "4"::equals);
 
     public static final int OPEN_MENU = 0;
     public static final int UPGRADE_STAT = 1;
@@ -24,6 +24,7 @@ public final class Network {
     public record UseAbility() {}
     public record MenuAction(int action, int index) {}
     public record MenuData(CompoundTag data, boolean open) {}
+    public record Pose(java.util.UUID player, int ability) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, ChooseClass.class,
@@ -75,6 +76,17 @@ public final class Network {
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                             () -> () -> ClientHooks.menuData(m.data(), m.open())));
+                    ctx.get().setPacketHandled(true);
+                });
+        CHANNEL.registerMessage(4, Pose.class,
+                (m, buf) -> {
+                    buf.writeUUID(m.player());
+                    buf.writeVarInt(m.ability());
+                },
+                buf -> new Pose(buf.readUUID(), buf.readVarInt()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                            () -> () -> ClientHooks.pose(m.player(), m.ability())));
                     ctx.get().setPacketHandled(true);
                 });
     }

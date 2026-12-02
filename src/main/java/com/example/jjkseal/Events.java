@@ -115,6 +115,7 @@ public final class Events {
         if (source instanceof ServerPlayer killer && killer != dead) {
             if (dead instanceof Player) Mana.add(killer, 5);
             else if (dead instanceof Enemy) {
+                if (dead instanceof Sukuna) Progress.givePoints(killer, 10);
                 Mana.add(killer, 1);
                 Progress.rewardKill(killer, dead.getMaxHealth());
             }
@@ -161,6 +162,11 @@ public final class Events {
             d.setDirty();
             Scheduler.later(5, () -> SealManager.move(p, SealManager.readLevel(p.server, pos), SealManager.readPos(pos)));
         }
+    }
+
+    @SubscribeEvent
+    public static void stopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        Domains.shutdown();
     }
 
     @SubscribeEvent

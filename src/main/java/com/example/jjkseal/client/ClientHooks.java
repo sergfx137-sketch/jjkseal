@@ -8,6 +8,8 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new ClassScreen());
     }
 
+    public static void pose(java.util.UUID player, int ability) { ClientPose.set(player, ability); }
+
     /** Открывает меню прокачки или обновляет уже открытое. */
     public static void menuData(CompoundTag data, boolean open) {
         Minecraft mc = Minecraft.getInstance();

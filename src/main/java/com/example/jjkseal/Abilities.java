@@ -70,6 +70,8 @@ public final class Abilities {
         }
         COOLDOWN.put(key, now + ability.cooldownTicks(Progress.rank(p, ability)));
         Fx.aura(p, ability);
+        Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p),
+                new Network.Pose(p.getUUID(), ability.ordinal()));
         say(p, ability.title);
     }
 
@@ -399,7 +401,7 @@ public final class Abilities {
     }
 
     static boolean valid(ServerPlayer p, LivingEntity e) {
-        return e != p && !(e instanceof Mahoraga) && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
+        return e != p && !(e instanceof Mahoraga) && !(e instanceof GojoNpc) && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
                 && !(e instanceof TamableAnimal pet && pet.isOwnedBy(p));
     }
 

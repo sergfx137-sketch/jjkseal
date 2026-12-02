@@ -26,6 +26,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(JJKSeal.CURSE.get(), ctx -> new SimpleGeoRenderer<>(ctx, "curse", 0.6F));
+        event.registerEntityRenderer(JJKSeal.SUKUNA.get(), ctx -> new SimpleGeoRenderer<>(ctx, "sukuna", 0.5F));
+        event.registerEntityRenderer(JJKSeal.GOJO.get(), ctx -> new SimpleGeoRenderer<>(ctx, "gojo", 0.5F));
         event.registerEntityRenderer(JJKSeal.MAHORAGA.get(), MahoragaRenderer::new);
         event.registerEntityRenderer(JJKSeal.CUBE_KEEPER.get(), KeeperRenderer::new);
     }
