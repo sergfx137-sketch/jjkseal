@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
@@ -77,6 +77,17 @@ public class Mahoraga extends IronGolem implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 
+    private int attackTicks;
+
+    // голем рассылает событие 4 при ударе: по нему запускаем анимацию на клиенте
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == 4) attackTicks = 12;
+        super.handleEntityEvent(id);
+    }
+
+    private int getAttackTick() { return attackTicks; }
+
     private ServerPlayer owner() {
         return ownerId == null || getServer() == null ? null : getServer().getPlayerList().getPlayer(ownerId);
     }
@@ -84,6 +95,7 @@ public class Mahoraga extends IronGolem implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (attackTicks > 0) attackTicks--;
         if (level().isClientSide) return;
         ServerPlayer owner = owner();
         if (owner == null || !owner.isAlive()) { discard(); return; }
