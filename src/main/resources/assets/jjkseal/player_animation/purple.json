@@ -1,0 +1,78 @@
+{
+ "version": 3,
+ "name": "purple",
+ "author": "jjkseal",
+ "description": "purple",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 34,
+  "stopTick": 38,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "rightArm": {
+     "pitch": -1.0,
+     "yaw": 0.7,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -1.0,
+     "yaw": -0.7,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 12,
+    "rightArm": {
+     "pitch": -1.5708,
+     "yaw": 0.15,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -1.5708,
+     "yaw": -0.15,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": 0.1
+    }
+   },
+   {
+    "tick": 26,
+    "rightArm": {
+     "pitch": -1.5708,
+     "yaw": 0.05,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -1.5708,
+     "yaw": -0.05,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": -0.15
+    }
+   },
+   {
+    "tick": 34,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": 0
+    }
+   }
+  ]
+ }
+}

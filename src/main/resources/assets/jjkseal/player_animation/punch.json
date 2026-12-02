@@ -1,0 +1,61 @@
+{
+ "version": 3,
+ "name": "punch",
+ "author": "jjkseal",
+ "description": "punch",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 14,
+  "stopTick": 18,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "rightArm": {
+     "pitch": 0.8,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0.5
+    }
+   },
+   {
+    "tick": 4,
+    "rightArm": {
+     "pitch": 0.9,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0.6
+    }
+   },
+   {
+    "tick": 7,
+    "rightArm": {
+     "pitch": -1.5708,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": -0.4
+    }
+   },
+   {
+    "tick": 14,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0
+    }
+   }
+  ]
+ }
+}

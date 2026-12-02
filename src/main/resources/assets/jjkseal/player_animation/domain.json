@@ -1,0 +1,78 @@
+{
+ "version": 3,
+ "name": "domain",
+ "author": "jjkseal",
+ "description": "domain",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 50,
+  "stopTick": 56,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 8,
+    "rightArm": {
+     "pitch": -1.3,
+     "yaw": -0.6,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -1.3,
+     "yaw": 0.6,
+     "roll": 0
+    },
+    "head": {
+     "pitch": 0.25
+    }
+   },
+   {
+    "tick": 42,
+    "rightArm": {
+     "pitch": -1.3,
+     "yaw": -0.6,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -1.3,
+     "yaw": 0.6,
+     "roll": 0
+    },
+    "head": {
+     "pitch": 0.25
+    }
+   },
+   {
+    "tick": 50,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "head": {
+     "pitch": 0
+    }
+   }
+  ]
+ }
+}

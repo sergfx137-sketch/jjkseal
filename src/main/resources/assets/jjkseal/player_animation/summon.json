@@ -1,0 +1,78 @@
+{
+ "version": 3,
+ "name": "summon",
+ "author": "jjkseal",
+ "description": "summon",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 28,
+  "stopTick": 32,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 8,
+    "rightArm": {
+     "pitch": -0.9,
+     "yaw": 0.2,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -0.9,
+     "yaw": -0.2,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": 0.2
+    }
+   },
+   {
+    "tick": 22,
+    "rightArm": {
+     "pitch": -0.9,
+     "yaw": 0.2,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": -0.9,
+     "yaw": -0.2,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": 0.2
+    }
+   },
+   {
+    "tick": 28,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "pitch": 0
+    }
+   }
+  ]
+ }
+}

@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="jjkseal"
-version="1.6.0"
+version="1.7.0"
 displayName="JJK Seal"
 description='''Куб запечатывания, мана и классы.'''
 [[dependencies.jjkseal]]
@@ -18,6 +18,12 @@ mandatory=true
 versionRange="[4.4.9,)"
 ordering="AFTER"
 side="BOTH"
+[[dependencies.jjkseal]]
+modId="player_animator"
+mandatory=true
+versionRange="[1.0.2,)"
+ordering="AFTER"
+side="CLIENT"
 [[dependencies.jjkseal]]
 modId="minecraft"
 mandatory=true

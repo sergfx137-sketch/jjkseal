@@ -1,0 +1,63 @@
+{
+ "version": 3,
+ "name": "slash",
+ "author": "jjkseal",
+ "description": "slash",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 16,
+  "stopTick": 20,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "rightArm": {
+     "pitch": -3.0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0.5
+    }
+   },
+   {
+    "tick": 5,
+    "rightArm": {
+     "pitch": -3.1,
+     "yaw": 0,
+     "roll": 0.1
+    },
+    "torso": {
+     "yaw": 0.6
+    }
+   },
+   {
+    "tick": 8,
+    "rightArm": {
+     "pitch": -0.2,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": -0.5,
+     "pitch": 0.2
+    }
+   },
+   {
+    "tick": 16,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   }
+  ]
+ }
+}

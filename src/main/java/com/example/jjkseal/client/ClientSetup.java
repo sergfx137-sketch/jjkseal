@@ -19,6 +19,12 @@ public final class ClientSetup {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.jjkseal");
 
     @SubscribeEvent
+    public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory.ANIMATION_DATA_FACTORY
+                .registerFactory(ClientPose.LAYER, 42, player -> new dev.kosmx.playerAnim.api.layered.ModifierLayer<>()));
+    }
+
+    @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(ABILITY);
         event.register(MENU);

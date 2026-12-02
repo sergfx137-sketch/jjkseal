@@ -1,0 +1,78 @@
+{
+ "version": 3,
+ "name": "bow",
+ "author": "jjkseal",
+ "description": "bow",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 24,
+  "stopTick": 28,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": false,
+  "moves": [
+   {
+    "tick": 0,
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 8,
+    "leftArm": {
+     "pitch": -1.5708,
+     "yaw": -0.2,
+     "roll": 0
+    },
+    "rightArm": {
+     "pitch": -1.2,
+     "yaw": 0.9,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": -0.4
+    }
+   },
+   {
+    "tick": 20,
+    "leftArm": {
+     "pitch": -1.5708,
+     "yaw": -0.2,
+     "roll": 0
+    },
+    "rightArm": {
+     "pitch": -1.0,
+     "yaw": 0.2,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": -0.2
+    }
+   },
+   {
+    "tick": 24,
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    },
+    "torso": {
+     "yaw": 0
+    }
+   }
+  ]
+ }
+}
