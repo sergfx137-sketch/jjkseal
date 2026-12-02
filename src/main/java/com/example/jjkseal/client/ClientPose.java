@@ -2,20 +2,14 @@ package com.example.jjkseal.client;
 
 import com.example.jjkseal.Ability;
 import com.example.jjkseal.JJKSeal;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
@@ -37,8 +31,6 @@ public final class ClientPose {
         POSES.put(player, new long[]{ability, mc.level.getGameTime() + (domain ? 50 : 18)});
     }
 
-    public static final ResourceLocation LAYER = new ResourceLocation(JJKSeal.MODID, "animation");
-
     private static String animationName(Ability a) {
         return switch (a) {
             case BLUE -> "blue";
@@ -53,20 +45,9 @@ public final class ClientPose {
         };
     }
 
-    /** Запускает настоящую анимацию тела (PlayerAnimator). false, если её нет: тогда работают позы рук. */
-    @SuppressWarnings("unchecked")
+    /** Настоящая анимация тела, если установлен PlayerAnimator; иначе false и работают позы рук. */
     private static boolean playAnimation(UUID id, Ability a) {
-        try {
-            Player player = Minecraft.getInstance().level.getPlayerByUUID(id);
-            if (!(player instanceof AbstractClientPlayer client)) return false;
-            var layer = PlayerAnimationAccess.getPlayerAssociatedData(client).get(LAYER);
-            var animation = PlayerAnimationRegistry.getAnimation(new ResourceLocation(JJKSeal.MODID, animationName(a)));
-            if (!(layer instanceof ModifierLayer<?> modifier) || animation == null) return false;
-            ((ModifierLayer<IAnimation>) modifier).setAnimation(new KeyframeAnimationPlayer(animation));
-            return true;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return ModList.get().isLoaded("player_animator") && ClientAnim.play(id, animationName(a));
     }
 
     @SubscribeEvent

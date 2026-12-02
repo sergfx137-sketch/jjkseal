@@ -20,8 +20,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
-        event.enqueueWork(() -> dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory.ANIMATION_DATA_FACTORY
-                .registerFactory(ClientPose.LAYER, 42, player -> new dev.kosmx.playerAnim.api.layered.ModifierLayer<>()));
+        if (net.minecraftforge.fml.ModList.get().isLoaded("player_animator")) event.enqueueWork(ClientAnim::register);
     }
 
     @SubscribeEvent
