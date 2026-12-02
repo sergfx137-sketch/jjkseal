@@ -51,3 +51,18 @@
 - Эндер-дракона запечатать нельзя.
 - На мирной сложности запечатанный монстр исчезнет.
 - Копия куба в сундуке не работает и удаляется, когда попадает к игроку.
+
+## Как заменить модели на свои
+Модели в формате GeckoLib (Blockbench: Modded Entity, GeckoLib). Положите файлы в `src/main/resources/assets/jjkseal/` с теми же именами и пересоберите мод:
+
+| Персонаж | Модель | Текстура | Анимации |
+|---|---|---|---|
+| Сукуна | `geo/entity/sukuna.geo.json` | `textures/entity/sukuna.png` | `animations/entity/sukuna.animation.json` |
+| Годжо | `geo/entity/gojo.geo.json` | `textures/entity/gojo.png` | `animations/entity/gojo.animation.json` |
+| Проклятие | `geo/entity/curse.geo.json` | `textures/entity/curse.png` | `animations/entity/curse.animation.json` |
+| Махорага | `geo/entity/mahoraga.geo.json` | `textures/entity/mahoraga.png` | `animations/entity/mahoraga.animation.json` |
+
+- В файле анимаций нужны три анимации: `animation.<имя>.idle`, `animation.<имя>.walk`, `animation.<имя>.attack` (например `animation.sukuna.walk`).
+- Идентификатор модели внутри geo-файла: `geometry.<имя>`.
+- Куб запечатывания: `models/item/prison_cube.json` (обычная JSON-модель предмета).
+- Использовать можно только модели, которые вы сделали сами или которые разрешил использовать их автор.
