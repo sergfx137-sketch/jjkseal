@@ -90,10 +90,10 @@ public class JJKSeal {
                         out.accept(PLAYFUL_CLOUD.get());
                         out.accept(CURSED_FINGER.get());
                         out.accept(CURSE_ORB.get());
-                        out.accept(KEEPER_EGG.get());
-                        out.accept(CURSE_EGG.get());
-                        out.accept(SUKUNA_EGG.get());
-                        out.accept(GOJO_EGG.get());
+                        out.accept(JJKSeal.KEEPER_EGG.get());
+                        out.accept(JJKSeal.CURSE_EGG.get());
+                        out.accept(JJKSeal.SUKUNA_EGG.get());
+                        out.accept(JJKSeal.GOJO_EGG.get());
                     }).build());
 
     public static final RegistryObject<Item> CURSE_EGG = ITEMS.register("curse_spawn_egg",
