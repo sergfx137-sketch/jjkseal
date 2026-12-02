@@ -23,10 +23,19 @@ public final class ClientSetup {
         if (net.minecraftforge.fml.ModList.get().isLoaded("player_animator")) event.enqueueWork(ClientAnim::register);
     }
 
+    public static final KeyMapping REVERSE = new KeyMapping("key.jjkseal.reverse",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.jjkseal");
+
+    @SubscribeEvent
+    public static void overlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("jjk_hud", ClientHud::render);
+    }
+
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(ABILITY);
         event.register(MENU);
+        event.register(REVERSE);
     }
 
     @SubscribeEvent

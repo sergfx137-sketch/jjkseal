@@ -66,6 +66,36 @@ public class JJKSeal {
     public static final RegistryObject<EntityType<GojoNpc>> GOJO = ENTITIES.register("gojo",
             () -> EntityType.Builder.of(GojoNpc::new, MobCategory.CREATURE).sized(0.6F, 2.0F).build("gojo"));
 
+    public static final RegistryObject<Item> SPLIT_SOUL_KATANA = ITEMS.register("split_soul_katana",
+            () -> new CursedWeapons.SplitSoulKatana(new Item.Properties()));
+    public static final RegistryObject<Item> INVERTED_SPEAR = ITEMS.register("inverted_spear",
+            () -> new CursedWeapons.InvertedSpear(new Item.Properties()));
+    public static final RegistryObject<Item> PLAYFUL_CLOUD = ITEMS.register("playful_cloud",
+            () -> new CursedWeapons.PlayfulCloud(new Item.Properties()));
+    public static final RegistryObject<Item> CURSED_FINGER = ITEMS.register("cursed_finger",
+            () -> new CursedWeapons.CursedFinger(new Item.Properties()));
+    public static final RegistryObject<Item> CURSE_ORB = ITEMS.register("curse_orb",
+            () -> new CursedWeapons.CurseOrb(new Item.Properties()));
+
+    public static final DeferredRegister<net.minecraft.world.item.CreativeModeTab> TABS =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, MODID);
+    public static final RegistryObject<net.minecraft.world.item.CreativeModeTab> TAB = TABS.register("main",
+            () -> net.minecraft.world.item.CreativeModeTab.builder()
+                    .title(net.minecraft.network.chat.Component.translatable("itemGroup.jjkseal"))
+                    .icon(() -> new net.minecraft.world.item.ItemStack(CLASS_BOOK.get()))
+                    .displayItems((params, out) -> {
+                        out.accept(CLASS_BOOK.get());
+                        out.accept(SPLIT_SOUL_KATANA.get());
+                        out.accept(INVERTED_SPEAR.get());
+                        out.accept(PLAYFUL_CLOUD.get());
+                        out.accept(CURSED_FINGER.get());
+                        out.accept(CURSE_ORB.get());
+                        out.accept(KEEPER_EGG.get());
+                        out.accept(CURSE_EGG.get());
+                        out.accept(SUKUNA_EGG.get());
+                        out.accept(GOJO_EGG.get());
+                    }).build());
+
     public static final RegistryObject<Item> CURSE_EGG = ITEMS.register("curse_spawn_egg",
             () -> new ForgeSpawnEggItem(CURSE, 0x3C2054, 0xFFE83C, new Item.Properties()));
     public static final RegistryObject<Item> SUKUNA_EGG = ITEMS.register("sukuna_spawn_egg",
@@ -81,6 +111,7 @@ public class JJKSeal {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
+        TABS.register(bus);
         bus.addListener(this::attributes);
         bus.addListener(this::creativeTab);
         bus.addListener(this::spawnPlacements);

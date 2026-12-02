@@ -61,6 +61,9 @@ public enum Ability {
         this.cooldownSeconds = cooldownSeconds;
     }
 
+    /** Стоимость в проклятой энергии. */
+    public int cost() { return Math.min(90, 8 + cooldownSeconds / 2); }
+
     /** Перезарядка уменьшается на 7% за каждый ранг. */
     public int cooldownTicks(int rank) {
         return Math.round(cooldownSeconds * 20 * (1 - 0.07F * (rank - 1)));

@@ -39,6 +39,22 @@ public final class Progress {
         return Ability.of(type).get(0);
     }
 
+    // ---------- проклятая энергия ----------
+    public static int maxCe(Player p) { return 100 + 8 * level(p); }
+
+    public static float ce(Player p) {
+        CompoundTag d = Mana.data(p);
+        return d.contains("jjk_ce") ? Math.min(d.getFloat("jjk_ce"), maxCe(p)) : maxCe(p);
+    }
+
+    public static boolean hasCe(Player p, float cost) { return ce(p) >= cost; }
+
+    public static void spendCe(Player p, float cost) { Mana.data(p).putFloat("jjk_ce", Math.max(0, ce(p) - cost)); }
+
+    public static void regenCe(Player p, float amount) {
+        Mana.data(p).putFloat("jjk_ce", Math.min(maxCe(p), ce(p) + amount));
+    }
+
     /** Награда за враждебного моба: +1 очко прокачки и опыт. */
     public static void rewardKill(ServerPlayer p, float mobMaxHealth) {
         CompoundTag data = Mana.data(p);

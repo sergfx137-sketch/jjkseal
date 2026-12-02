@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JJKSeal.MODID, "main"), () -> "4", "4"::equals, "4"::equals);
+            new ResourceLocation(JJKSeal.MODID, "main"), () -> "5", "5"::equals, "5"::equals);
 
     public static final int OPEN_MENU = 0;
     public static final int UPGRADE_STAT = 1;
@@ -24,6 +24,8 @@ public final class Network {
     public record UseAbility() {}
     public record MenuAction(int action, int index) {}
     public record MenuData(CompoundTag data, boolean open) {}
+    public record Hud(int ce, int maxCe, int cdLeft, int cdTotal, String name, int level, int xp, int xpNeed, int cost) {}
+    public record ReverseTech() {}
     public record Pose(java.util.UUID player, int ability) {}
 
     public static void register() {
@@ -87,6 +89,35 @@ public final class Network {
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                             () -> () -> ClientHooks.pose(m.player(), m.ability())));
+                    ctx.get().setPacketHandled(true);
+                });
+        CHANNEL.registerMessage(5, Hud.class,
+                (m, buf) -> {
+                    buf.writeVarInt(m.ce());
+                    buf.writeVarInt(m.maxCe());
+                    buf.writeVarInt(m.cdLeft());
+                    buf.writeVarInt(m.cdTotal());
+                    buf.writeUtf(m.name());
+                    buf.writeVarInt(m.level());
+                    buf.writeVarInt(m.xp());
+                    buf.writeVarInt(m.xpNeed());
+                    buf.writeVarInt(m.cost());
+                },
+                buf -> new Hud(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(),
+                        buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                            () -> () -> ClientHooks.hud(m)));
+                    ctx.get().setPacketHandled(true);
+                });
+        CHANNEL.registerMessage(6, ReverseTech.class,
+                (m, buf) -> {},
+                buf -> new ReverseTech(),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer p = ctx.get().getSender();
+                        if (p != null) Abilities.reverse(p);
+                    });
                     ctx.get().setPacketHandled(true);
                 });
     }

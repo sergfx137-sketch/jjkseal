@@ -33,6 +33,13 @@ public final class Events {
         MinecraftServer server = event.getServer();
         Scheduler.tick();
         Domains.tick(server);
+        if (server.getTickCount() % 5 == 0) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                if (Progress.selected(p) == null) continue;
+                if (server.getTickCount() % 10 == 0) Progress.regenCe(p, 1 + Progress.level(p) * 0.05F);
+                Abilities.sendHud(p);
+            }
+        }
         SealManager.tick(server);
         if (server.getTickCount() % 10 == 0) removeCopies(server);
     }
@@ -72,7 +79,9 @@ public final class Events {
         if (e.level().isClientSide || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         // пленник неуязвим, техника «Бесконечность» блокирует атаки
         if (SealManager.isSealed(e) || (e instanceof ServerPlayer p && event.getSource().getEntity() != null
-                && Abilities.active(Abilities.INFINITY, p))) {
+                && Abilities.active(Abilities.INFINITY, p)
+                && !(event.getSource().getDirectEntity() instanceof LivingEntity att
+                && att.getMainHandItem().is(JJKSeal.INVERTED_SPEAR.get())))) {
             event.setCanceled(true);
         }
     }
@@ -91,6 +100,29 @@ public final class Events {
             Progress.apply(p);
             p.setHealth(p.getMaxHealth());
         }
+    }
+
+    /** Чёрная вспышка: шанс при обычном ударе, у класса Юдзи выше. */
+    @SubscribeEvent
+    public static void blackFlash(LivingHurtEvent event) {
+        if (!(event.getSource().getDirectEntity() instanceof ServerPlayer p) || Abilities.casting) return;
+        if (!event.getSource().getMsgId().equals("player") || Mana.playerClass(p).isEmpty()) return;
+        if (Abilities.active(Abilities.FLASH, p)) return;
+        float chance = 0.04F + Progress.level(p) * 0.001F
+                + (Mana.playerClass(p).equals(JJKClass.BLACK_FLASH.name()) ? 0.08F : 0);
+        if (p.getRandom().nextFloat() > Math.min(0.3F, chance)) return;
+        LivingEntity target = event.getEntity();
+        event.setAmount(event.getAmount() * 2.5F);
+        var level = p.serverLevel();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(),
+                target.getY() + 1, target.getZ(), 60, 0.5, 0.7, 0.5, 0.6);
+        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.8F, 0.0F, 0.0F), 2.0F),
+                target.getX(), target.getY() + 1, target.getZ(), 40, 0.6, 0.8, 0.6, 0.1);
+        level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, net.minecraft.sounds.SoundSource.PLAYERS, 1.5F, 1.8F);
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal("ЧЁРНАЯ ВСПЫШКА!"), true);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 200, 0));
+        Progress.regenCe(p, 10);
     }
 
     @SubscribeEvent

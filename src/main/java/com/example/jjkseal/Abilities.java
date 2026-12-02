@@ -64,11 +64,17 @@ public final class Abilities {
             say(p, ability.title + ": перезарядка " + (left / 20 + 1) + " с");
             return;
         }
+        if (!Progress.hasCe(p, ability.cost())) {
+            say(p, "Не хватает проклятой энергии: нужно " + ability.cost());
+            return;
+        }
         if (!cast(p, ability, now)) {
             say(p, "Нет цели");
             return;
         }
         COOLDOWN.put(key, now + ability.cooldownTicks(Progress.rank(p, ability)));
+        Progress.spendCe(p, ability.cost());
+        sendHud(p);
         Fx.aura(p, ability);
         Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p),
                 new Network.Pose(p.getUUID(), ability.ordinal()));
@@ -325,6 +331,51 @@ public final class Abilities {
                         SoundSource.PLAYERS, 2, 0.7F);
             });
         }
+    }
+
+    /** Данные для панели на экране. */
+    public static void sendHud(ServerPlayer p) {
+        Ability sel = Progress.selected(p);
+        if (sel == null) return;
+        long now = p.server.overworld().getGameTime();
+        long left = COOLDOWN.getOrDefault(p.getUUID() + ":" + sel.name(), 0L) - now;
+        int level = Progress.level(p);
+        Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p),
+                new Network.Hud((int) Progress.ce(p), Progress.maxCe(p), (int) Math.max(0, left),
+                        sel.cooldownTicks(Progress.rank(p, sel)), sel.title, level, Progress.xp(p),
+                        Progress.xpNeeded(level), sel.cost()));
+    }
+
+    /** Обратная проклятая техника: лечение за проклятую энергию. */
+    public static void reverse(ServerPlayer p) {
+        if (!canContinue(p)) return;
+        if (Mana.playerClass(p).isEmpty()) {
+            say(p, "Сначала выберите класс в книге");
+            return;
+        }
+        long now = p.server.overworld().getGameTime();
+        String key = p.getUUID() + ":rct";
+        long left = COOLDOWN.getOrDefault(key, 0L) - now;
+        if (left > 0) {
+            say(p, "Обратная техника: перезарядка " + (left / 20 + 1) + " с");
+            return;
+        }
+        if (!Progress.hasCe(p, 40)) {
+            say(p, "Не хватает проклятой энергии: нужно 40");
+            return;
+        }
+        Progress.spendCe(p, 40);
+        COOLDOWN.put(key, now + 400);
+        effect(p, MobEffects.REGENERATION, 120, 3);
+        p.removeEffect(MobEffects.POISON);
+        p.removeEffect(MobEffects.WITHER);
+        p.removeEffect(MobEffects.WEAKNESS);
+        ServerLevel level = p.serverLevel();
+        level.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.2, p.getZ(), 12, 0.5, 0.6, 0.5, 0.1);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 30, 0.6, 0.8, 0.6, 0.1);
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1, 1.6F);
+        say(p, "Обратная проклятая техника");
+        sendHud(p);
     }
 
     private static void say(ServerPlayer p, String text) {
