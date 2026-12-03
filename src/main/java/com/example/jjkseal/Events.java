@@ -33,6 +33,7 @@ public final class Events {
         MinecraftServer server = event.getServer();
         Scheduler.tick();
         Domains.tick(server);
+        Awakenings.tick(server);
         if (server.getTickCount() % 5 == 0) {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 if (Progress.selected(p) == null) continue;
@@ -109,8 +110,9 @@ public final class Events {
         if (!event.getSource().getMsgId().equals("player") || Mana.playerClass(p).isEmpty()) return;
         if (Abilities.active(Abilities.FLASH, p)) return;
         float chance = 0.04F + Progress.level(p) * 0.001F
-                + (Mana.playerClass(p).equals(JJKClass.BLACK_FLASH.name()) ? 0.08F : 0);
-        if (p.getRandom().nextFloat() > Math.min(0.3F, chance)) return;
+                + (Mana.playerClass(p).equals(JJKClass.BLACK_FLASH.name()) ? 0.08F : 0)
+                + (Awakenings.active(p) && Mana.playerClass(p).equals(JJKClass.BLACK_FLASH.name()) ? 0.3F : 0);
+        if (p.getRandom().nextFloat() > Math.min(0.6F, chance)) return;
         LivingEntity target = event.getEntity();
         event.setAmount(event.getAmount() * 2.5F);
         var level = p.serverLevel();
@@ -147,7 +149,7 @@ public final class Events {
         if (source instanceof ServerPlayer killer && killer != dead) {
             if (dead instanceof Player) Mana.add(killer, 5);
             else if (dead instanceof Enemy) {
-                if (dead instanceof Sukuna) Progress.givePoints(killer, 10);
+                if (dead instanceof Sukuna || dead instanceof BossMob) Progress.givePoints(killer, 10);
                 Mana.add(killer, 1);
                 Progress.rewardKill(killer, dead.getMaxHealth());
             }
@@ -206,5 +208,6 @@ public final class Events {
         Scheduler.clear();
         SealManager.reset();
         Abilities.reset();
+        Awakenings.reset();
     }
 }

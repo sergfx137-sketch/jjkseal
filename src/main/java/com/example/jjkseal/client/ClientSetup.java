@@ -23,6 +23,9 @@ public final class ClientSetup {
         if (net.minecraftforge.fml.ModList.get().isLoaded("player_animator")) event.enqueueWork(ClientAnim::register);
     }
 
+    public static final KeyMapping AWAKEN = new KeyMapping("key.jjkseal.awaken",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.jjkseal");
+
     public static final KeyMapping REVERSE = new KeyMapping("key.jjkseal.reverse",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.jjkseal");
 
@@ -36,10 +39,17 @@ public final class ClientSetup {
         event.register(ABILITY);
         event.register(MENU);
         event.register(REVERSE);
+        event.register(AWAKEN);
     }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        for (var n : JJKSeal.NPCS) {
+            event.registerEntityRenderer(n.get(), ctx -> new SimpleGeoRenderer<>(ctx, n.getId().getPath(), 0.5F));
+        }
+        for (var b : JJKSeal.BOSSES.keySet()) {
+            event.registerEntityRenderer(b.get(), ctx -> new SimpleGeoRenderer<>(ctx, b.getId().getPath(), 0.5F));
+        }
         event.registerEntityRenderer(JJKSeal.CURSE.get(), ctx -> new SimpleGeoRenderer<>(ctx, "curse", 0.6F));
         event.registerEntityRenderer(JJKSeal.SUKUNA.get(), ctx -> new SimpleGeoRenderer<>(ctx, "sukuna", 0.5F));
         event.registerEntityRenderer(JJKSeal.GOJO.get(), ctx -> new SimpleGeoRenderer<>(ctx, "gojo", 0.5F));

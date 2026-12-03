@@ -22,6 +22,12 @@ public final class Fx {
             case BLACK_FLASH -> new Vector3f(0.05F, 0.05F, 0.05F);
             case STRAW_DOLL -> new Vector3f(0.95F, 0.4F, 0.55F);
             case SPEECH -> new Vector3f(0.9F, 0.9F, 0.3F);
+            case NANAMI -> new Vector3f(0.9F, 0.8F, 0.4F);
+            case MAKI -> new Vector3f(0.2F, 0.7F, 0.4F);
+            case GETO -> new Vector3f(0.3F, 0.2F, 0.45F);
+            case HAKARI -> new Vector3f(0.9F, 0.3F, 0.9F);
+            case TOJI -> new Vector3f(0.2F, 0.2F, 0.25F);
+            case YUTA -> new Vector3f(0.95F, 0.95F, 1.0F);
         };
         ParticleOptions dust = new DustParticleOptions(color, 1.4F);
         for (int i = 0; i < 40; i++) {

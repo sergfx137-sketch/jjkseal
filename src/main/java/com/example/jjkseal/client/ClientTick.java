@@ -15,6 +15,9 @@ public final class ClientTick {
         while (ClientSetup.ABILITY.consumeClick()) {
             Network.CHANNEL.sendToServer(new Network.UseAbility());
         }
+        while (ClientSetup.AWAKEN.consumeClick()) {
+            Network.CHANNEL.sendToServer(new Network.AwakenUse());
+        }
         while (ClientSetup.REVERSE.consumeClick()) {
             Network.CHANNEL.sendToServer(new Network.ReverseTech());
         }

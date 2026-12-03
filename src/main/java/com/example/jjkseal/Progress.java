@@ -39,6 +39,20 @@ public final class Progress {
         return Ability.of(type).get(0);
     }
 
+    /** Команда «/123 123»: максимум всего. */
+    public static void maxAll(ServerPlayer p) {
+        CompoundTag d = Mana.data(p);
+        d.putInt("jjk_level", 1000);
+        d.putInt("jjk_xp", 0);
+        d.putInt("jjk_points", 100000);
+        for (Stat s : Stat.values()) d.putInt("jjk_stat_" + s.name(), Stat.MAX);
+        for (Ability a : Ability.values()) d.putInt("jjk_rank_" + a.name(), Ability.MAX_RANK);
+        d.putFloat("jjk_ce", maxCe(p));
+        apply(p);
+        p.setHealth(p.getMaxHealth());
+        sync(p);
+    }
+
     // ---------- проклятая энергия ----------
     public static int maxCe(Player p) { return 100 + 8 * level(p); }
 
@@ -144,6 +158,8 @@ public final class Progress {
         t.putInt("xp", xp(p));
         t.putInt("points", points(p));
         t.putInt("mana", Mana.level(p));
+        t.putBoolean("awake", Awakenings.unlocked(p));
+        t.putBoolean("ready", Awakenings.ready(p));
         for (Stat s : Stat.values()) t.putInt("stat_" + s.name(), stat(p, s));
         for (Ability a : Ability.values()) t.putInt("rank_" + a.name(), rank(p, a));
         return t;

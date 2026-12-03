@@ -13,12 +13,13 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JJKSeal.MODID, "main"), () -> "5", "5"::equals, "5"::equals);
+            new ResourceLocation(JJKSeal.MODID, "main"), () -> "6", "6"::equals, "6"::equals);
 
     public static final int OPEN_MENU = 0;
     public static final int UPGRADE_STAT = 1;
     public static final int UPGRADE_ABILITY = 2;
     public static final int SELECT_ABILITY = 3;
+    public static final int AWAKEN = 4;
 
     public record ChooseClass(int index) {}
     public record UseAbility() {}
@@ -26,6 +27,7 @@ public final class Network {
     public record MenuData(CompoundTag data, boolean open) {}
     public record Hud(int ce, int maxCe, int cdLeft, int cdTotal, String name, int level, int xp, int xpNeed, int cost) {}
     public record ReverseTech() {}
+    public record AwakenUse() {}
     public record Pose(java.util.UUID player, int ability) {}
 
     public static void register() {
@@ -120,6 +122,16 @@ public final class Network {
                     });
                     ctx.get().setPacketHandled(true);
                 });
+        CHANNEL.registerMessage(7, AwakenUse.class,
+                (m, buf) -> {},
+                buf -> new AwakenUse(),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer p = ctx.get().getSender();
+                        if (p != null) Awakenings.toggle(p);
+                    });
+                    ctx.get().setPacketHandled(true);
+                });
     }
 
     private static void handle(ServerPlayer p, MenuAction m) {
@@ -128,6 +140,7 @@ public final class Network {
             p.displayClientMessage(Component.literal("Сначала используйте книгу классов"), true);
             return;
         }
+        if (m.action() == AWAKEN) Awakenings.unlock(p);
         int i = m.index();
         if (m.action() == UPGRADE_STAT && i >= 0 && i < Stat.values().length) {
             Progress.upgradeStat(p, Stat.values()[i]);

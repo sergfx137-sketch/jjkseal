@@ -44,6 +44,12 @@ public class ProgressScreen extends Screen {
         int x = width / 2;
         int y = top() + 40;
 
+        boolean awake = data.getBoolean("awake");
+        Button awaken = button(awake ? "Пробуждение: открыто" : "Пробудить", width - 134, 6, 128,
+                () -> send(Network.AWAKEN, 0));
+        awaken.active = data.getBoolean("ready") && !awake;
+        awaken.setTooltip(Tooltip.create(Component.literal("Условия: уровень 30+, все характеристики 20, все способности класса ранга 5.\n"
+                + "Даёт форму на 90 с (клавиша X): сильные усиления, способности без ПЭ, перезарядка вдвое меньше.")));
         Button abilities = button("Способности", x - 105, y, 100, () -> { statsTab = false; rebuildWidgets(); });
         Button stats = button("Характеристики", x + 5, y, 100, () -> { statsTab = true; rebuildWidgets(); });
         abilities.active = statsTab;

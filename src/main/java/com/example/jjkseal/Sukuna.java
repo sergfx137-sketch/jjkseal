@@ -81,7 +81,7 @@ public class Sukuna extends Monster implements GeoEntity {
     }
 
     private boolean ally(LivingEntity e) {
-        return e == this || e instanceof Sukuna || e instanceof GojoNpc || e instanceof Curse;
+        return e == this || e instanceof Sukuna || e instanceof GojoNpc || e instanceof Curse || e instanceof BossMob;
     }
 
     private void slash(LivingEntity target) {

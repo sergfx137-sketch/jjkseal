@@ -36,9 +36,9 @@ public final class ClientPose {
             case BLUE -> "blue";
             case RED -> "red";
             case PURPLE -> "purple";
-            case SLASH, CLEAVE, SHRINE, BEGONE, BURST, ELEPHANT -> "slash";
+            case SLASH, CLEAVE, SHRINE, BEGONE, BURST, ELEPHANT, THRUST, TOOL_STORM, RATIO, COLLAPSE, SHUTTER, COPY, RIKA_FIST, SWARM -> "slash";
             case FLASH, DIVERGENT -> "punch";
-            case FUGA, NUE, DOLL, NAILS, HAIRPIN -> "bow";
+            case FUGA, NUE, DOLL, NAILS, HAIRPIN, CHAIN, KNIFE, MAXIMUM_DRAGON, PURE_LOVE -> "bow";
             case DOGS, MAHORAGA -> "summon";
             case VOID, VOID_QUICK, SHRINE_DOMAIN, SHRINE_QUICK, SHADOW_QUICK, SHADOW_DOMAIN, YUJI_QUICK, YUJI_DOMAIN -> "domain";
             default -> "cast";

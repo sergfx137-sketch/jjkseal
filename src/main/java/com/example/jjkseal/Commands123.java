@@ -58,7 +58,11 @@ public final class Commands123 {
                                     p.sendSystemMessage(Component.literal("Вы получили очки прокачки: " + amount));
                                     return 1;
                                 }))))
-                .then(Commands.literal("resetcube").executes(Commands123::resetCube)));
+                .then(Commands.literal("resetcube").executes(Commands123::resetCube))
+                .then(Commands.literal("123")
+                        .executes(c -> everything(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> everything(c, EntityArgument.getPlayer(c, "player"))))));
 
         d.register(Commands.literal("mana").executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
@@ -82,6 +86,27 @@ public final class Commands123 {
         if (SealManager.breakOut(p, false)) return 1;
         reply(c, "Этот игрок не запечатан (или уже освобождается)");
         return 0;
+    }
+
+    /** /123 123: максимальный уровень, очки, ранги, пробуждение и все предметы мода. */
+    private static int everything(CommandContext<CommandSourceStack> c, ServerPlayer p) {
+        Progress.maxAll(p);
+        Awakenings.forceUnlock(p);
+        Mana.set(p, 1000);
+        int given = 0;
+        for (net.minecraft.world.item.Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
+            net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+            if (id == null || !id.getNamespace().equals(JJKSeal.MODID) || id.getPath().equals("prison_cube")) continue;
+            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+            stack.setCount(Math.min(stack.getMaxStackSize(), 8));
+            if (!p.getInventory().add(stack)) p.drop(stack, false);
+            given++;
+        }
+        boolean cube = SealManager.giveCube(p);
+        reply(c, p.getName().getString() + ": уровень 1000, очки 100000, все характеристики и ранги на максимуме, "
+                + "пробуждение открыто, выдано предметов: " + given + (cube ? ", куб запечатывания" : ""));
+        p.sendSystemMessage(Component.literal("Вы получили максимум. Выберите класс в книге, затем V и X."));
+        return 1;
     }
 
     private static int npc(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

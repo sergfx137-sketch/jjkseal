@@ -43,7 +43,31 @@ public enum Ability {
 
     FREEZE(JJKClass.SPEECH, "Замри", "Обездвиживает врагов рядом", 1, 20),
     BEGONE(JJKClass.SPEECH, "Прочь", "Отбрасывает врагов", 5, 12),
-    BURST(JJKClass.SPEECH, "Взорвись", "Сильный урон всем рядом", 15, 35);
+    BURST(JJKClass.SPEECH, "Взорвись", "Сильный урон всем рядом", 15, 35),
+
+    RATIO(JJKClass.NANAMI, "Соотношение 7:3", "Удар по слабой точке, урон растёт со здоровьем цели", 1, 12),
+    OVERTIME(JJKClass.NANAMI, "Сверхурочные", "Сила, защита и скорость на 15 с", 5, 35),
+    COLLAPSE(JJKClass.NANAMI, "Коллапс", "Сокрушающий удар по площади перед вами", 15, 30),
+
+    THRUST(JJKClass.MAKI, "Выпад копья", "Рывок вперёд с ударом", 1, 7),
+    TOOL_STORM(JJKClass.MAKI, "Шквал орудий", "Три быстрых волны ударов", 5, 15),
+    HEAVEN_RAGE(JJKClass.MAKI, "Небесное ограничение", "Огромные сила, скорость и защита на 20 с", 15, 60),
+
+    SWARM(JJKClass.GETO, "Рой проклятий", "Рой проклятий рвёт всех перед вами", 1, 14),
+    MAXIMUM_DRAGON(JJKClass.GETO, "Максимум: Дракон", "Луч поглощённых проклятий", 5, 25),
+    ABSORB(JJKClass.GETO, "Поглощение", "Лечит и восстанавливает проклятую энергию", 15, 40),
+
+    SLOT(JJKClass.HAKARI, "Слот", "Случайное усиление на 20 с", 1, 20),
+    SHUTTER(JJKClass.HAKARI, "Рольставни", "Рывок и удар по конусу", 5, 12),
+    JACKPOT(JJKClass.HAKARI, "Джекпот", "Полное лечение и долгая защита", 15, 90),
+
+    CHAIN(JJKClass.TOJI, "Цепь", "Притягивает цель и ранит", 1, 8),
+    KNIFE(JJKClass.TOJI, "Метание ножа", "Дальний удар с кровотечением", 5, 6),
+    SHADOW_STEP(JJKClass.TOJI, "Теневой шаг", "Невидимость и скорость на 8 с", 15, 25),
+
+    COPY(JJKClass.YUTA, "Копирование", "Рубит конус врагов и лечит вас", 1, 20),
+    RIKA_FIST(JJKClass.YUTA, "Рика: удар", "Мощный удар издалека с отбрасыванием", 5, 15),
+    PURE_LOVE(JJKClass.YUTA, "Чистая любовь", "Мощный широкий луч", 15, 50);
 
     public static final int MAX_RANK = 5;
 
@@ -80,13 +104,16 @@ public enum Ability {
             case BLACK_FLASH -> "Ранг 3: замедляет\nРанг 5: вам сила";
             case STRAW_DOLL -> "Ранг 3: яд\nРанг 5: слабость и свечение";
             case SPEECH -> "Ранг 3: слабость\nРанг 5: утомление";
+            case NANAMI, YUTA -> "Ранг 3: слабость\nРанг 5: лечит вас";
+            case MAKI, TOJI, HAKARI -> "Ранг 3: замедляет\nРанг 5: лечит вас";
+            case GETO -> "Ранг 3: яд\nРанг 5: лечит вас";
         };
     }
 
     /** Способности без прямого урона. */
     public boolean selfOnly() {
         return switch (this) {
-            case BARRIER, DOGS, SWAP, BROTHER, FLASH, ZONE, FREEZE -> true;
+            case BARRIER, DOGS, SWAP, BROTHER, FLASH, ZONE, FREEZE, OVERTIME, HEAVEN_RAGE, ABSORB, SLOT, JACKPOT, SHADOW_STEP -> true;
             default -> false;
         };
     }

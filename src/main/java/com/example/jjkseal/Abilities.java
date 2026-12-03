@@ -64,7 +64,7 @@ public final class Abilities {
             say(p, ability.title + ": перезарядка " + (left / 20 + 1) + " с");
             return;
         }
-        if (!Progress.hasCe(p, ability.cost())) {
+        if (!Awakenings.active(p) && !Progress.hasCe(p, ability.cost())) {
             say(p, "Не хватает проклятой энергии: нужно " + ability.cost());
             return;
         }
@@ -72,8 +72,8 @@ public final class Abilities {
             say(p, "Нет цели");
             return;
         }
-        COOLDOWN.put(key, now + ability.cooldownTicks(Progress.rank(p, ability)));
-        Progress.spendCe(p, ability.cost());
+        COOLDOWN.put(key, now + ability.cooldownTicks(Progress.rank(p, ability)) / (Awakenings.active(p) ? 2 : 1));
+        if (!Awakenings.active(p)) Progress.spendCe(p, ability.cost());
         sendHud(p);
         Fx.aura(p, ability);
         Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p),
@@ -93,7 +93,8 @@ public final class Abilities {
         ServerLevel level = p.serverLevel();
         int rank = Progress.rank(p, ability);
         // ранг способности, характеристика «Техника» и мана усиливают урон
-        float power = (1 + 0.2F * (rank - 1)) * (1 + 0.05F * Progress.stat(p, Stat.TECHNIQUE));
+        float power = (1 + 0.2F * (rank - 1)) * (1 + 0.05F * Progress.stat(p, Stat.TECHNIQUE))
+                * (Awakenings.active(p) ? 1.5F : 1.0F);
         Cast c = new Cast(p, ability, rank, power, Math.min(20.0F, Mana.level(p) / 25.0F));
         Vec3 look = p.getViewVector(1.0F);
 
@@ -248,6 +249,122 @@ public final class Abilities {
                 burst(c, m.position(), ParticleTypes.END_ROD);
                 level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 2, 0.6F);
             }
+            case RATIO -> {
+                LivingEntity t = lookTarget(p, c.size(10));
+                if (t == null) return false;
+                damage(c, t, c.hit(6) + t.getMaxHealth() * 0.1F);
+                burst(c, t.position(), ParticleTypes.CRIT);
+                particles(level, t, ParticleTypes.SWEEP_ATTACK, 1);
+            }
+            case OVERTIME -> {
+                effect(p, MobEffects.DAMAGE_BOOST, c.time(300), 1);
+                effect(p, MobEffects.MOVEMENT_SPEED, c.time(300), 0);
+                effect(p, MobEffects.DAMAGE_RESISTANCE, c.time(300), 0);
+                burst(c, p.position(), ParticleTypes.ELECTRIC_SPARK);
+            }
+            case COLLAPSE -> {
+                Vec3 center = p.position().add(new Vec3(look.x, 0, look.z).normalize().scale(6));
+                for (LivingEntity e : around(p, center, c.size(7))) {
+                    damage(c, e, c.hit(18));
+                    push(e, new Vec3(0, 0, 0), 0.9);
+                }
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.5, center.z, 1 + rank / 2, 2, 0.3, 2, 0);
+            }
+            case THRUST -> {
+                push(p, look.scale(c.size(2.2)), 0.2);
+                for (LivingEntity e : around(p, p.position().add(look.scale(2.5)), c.size(3))) damage(c, e, c.hit(10));
+                burst(c, p.position(), ParticleTypes.SWEEP_ATTACK);
+            }
+            case TOOL_STORM -> {
+                for (int i = 0; i < 3; i++) {
+                    Scheduler.later(1 + i * 4, () -> {
+                        if (canContinue(p)) cone(c, c.size(12), 0.85, c.hit(5), ParticleTypes.CRIT);
+                    });
+                }
+            }
+            case HEAVEN_RAGE -> {
+                effect(p, MobEffects.DAMAGE_BOOST, c.time(400), 2);
+                effect(p, MobEffects.MOVEMENT_SPEED, c.time(400), 1);
+                effect(p, MobEffects.DAMAGE_RESISTANCE, c.time(400), 1);
+                effect(p, MobEffects.JUMP, c.time(400), 1);
+                burst(c, p.position(), ParticleTypes.ELECTRIC_SPARK);
+            }
+            case SWARM -> cone(c, c.size(10), 0.6, c.hit(9), ParticleTypes.SQUID_INK);
+            case MAXIMUM_DRAGON -> beam(c, c.time(24), 1.5, c.hit(22), ParticleTypes.DRAGON_BREATH);
+            case ABSORB -> {
+                p.heal(10 + rank * 2);
+                Progress.regenCe(p, 40);
+                effect(p, MobEffects.ABSORPTION, 300, 1);
+                burst(c, p.position(), ParticleTypes.SOUL);
+            }
+            case SLOT -> {
+                switch (p.getRandom().nextInt(4)) {
+                    case 0 -> {
+                        effect(p, MobEffects.DAMAGE_BOOST, c.time(400), 1);
+                        p.sendSystemMessage(Component.literal("Слот: сила!"));
+                    }
+                    case 1 -> {
+                        effect(p, MobEffects.MOVEMENT_SPEED, c.time(400), 2);
+                        p.sendSystemMessage(Component.literal("Слот: скорость!"));
+                    }
+                    case 2 -> {
+                        effect(p, MobEffects.DAMAGE_RESISTANCE, c.time(400), 1);
+                        p.sendSystemMessage(Component.literal("Слот: защита!"));
+                    }
+                    default -> {
+                        effect(p, MobEffects.REGENERATION, c.time(400), 1);
+                        p.sendSystemMessage(Component.literal("Слот: регенерация!"));
+                    }
+                }
+                burst(c, p.position(), ParticleTypes.FIREWORK);
+            }
+            case SHUTTER -> {
+                push(p, look.scale(c.size(1.6)), 0.15);
+                cone(c, c.size(6), 0.5, c.hit(11), ParticleTypes.CLOUD);
+            }
+            case JACKPOT -> {
+                p.heal(p.getMaxHealth());
+                effect(p, MobEffects.REGENERATION, 200, 3);
+                effect(p, MobEffects.ABSORPTION, 800, 3);
+                effect(p, MobEffects.DAMAGE_RESISTANCE, 400, 1);
+                burst(c, p.position(), ParticleTypes.FIREWORK);
+                level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 1);
+            }
+            case CHAIN -> {
+                LivingEntity t = lookTarget(p, c.size(16));
+                if (t == null) return false;
+                line(level, p.getEyePosition(), t.position().add(0, 1, 0), ParticleTypes.CRIT);
+                push(t, p.position().subtract(t.position()).scale(0.4), 0.3);
+                damage(c, t, c.hit(7));
+            }
+            case KNIFE -> {
+                LivingEntity t = lookTarget(p, c.size(24));
+                if (t == null) return false;
+                line(level, p.getEyePosition(), t.position().add(0, 1, 0), ParticleTypes.CRIT);
+                damage(c, t, c.hit(9));
+                effect(t, MobEffects.WITHER, 60, 0);
+            }
+            case SHADOW_STEP -> {
+                effect(p, MobEffects.INVISIBILITY, c.time(160), 0);
+                effect(p, MobEffects.MOVEMENT_SPEED, c.time(160), 2);
+                burst(c, p.position(), ParticleTypes.LARGE_SMOKE);
+            }
+            case COPY -> {
+                cone(c, c.size(8), 0.6, c.hit(8), ParticleTypes.SOUL);
+                p.heal(3);
+            }
+            case RIKA_FIST -> {
+                LivingEntity t = lookTarget(p, c.size(12));
+                if (t == null) return false;
+                damage(c, t, c.hit(20));
+                push(t, look.scale(2.5), 0.5);
+                burst(c, t.position(), ParticleTypes.SOUL);
+                level.sendParticles(ParticleTypes.HEART, t.getX(), t.getY() + 1.5, t.getZ(), 6, 0.4, 0.4, 0.4, 0);
+            }
+            case PURE_LOVE -> {
+                beam(c, c.time(30), 2.5, c.hit(34), ParticleTypes.END_ROD);
+                level.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.5, p.getZ(), 10, 0.6, 0.6, 0.6, 0.1);
+            }
             case VOID_QUICK, SHRINE_QUICK, YUJI_QUICK -> Domains.quick(c);
             case VOID, SHRINE_DOMAIN, SHADOW_QUICK, SHADOW_DOMAIN, YUJI_DOMAIN -> Domains.open(c);
         }
@@ -256,6 +373,30 @@ public final class Abilities {
             if (rank >= 5) effect(p, MobEffects.ABSORPTION, 400, 1);
         }
         return true;
+    }
+
+    /** Мгновенный луч: каждого задевает один раз. */
+    private static void beam(Cast c, int range, double width, float amount, ParticleOptions particle) {
+        ServerPlayer p = c.p();
+        ServerLevel level = p.serverLevel();
+        Vec3 start = p.getEyePosition();
+        Vec3 dir = p.getViewVector(1.0F);
+        Set<UUID> hit = new HashSet<>();
+        for (int i = 1; i <= range; i++) {
+            Vec3 pos = start.add(dir.scale(i));
+            level.sendParticles(particle, pos.x, pos.y, pos.z, c.particles(6), width / 3, width / 3, width / 3, 0.02);
+            for (LivingEntity e : around(p, pos, width)) {
+                if (hit.add(e.getUUID())) damage(c, e, amount);
+            }
+        }
+    }
+
+    static void line(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions particle) {
+        int n = (int) from.distanceTo(to) * 2 + 1;
+        for (int i = 0; i <= n; i++) {
+            Vec3 pos = from.lerp(to, (double) i / n);
+            level.sendParticles(particle, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
+        }
     }
 
     static boolean canContinue(ServerPlayer p) {
@@ -400,6 +541,9 @@ public final class Abilities {
                 case BOOGIE -> effect(p, MobEffects.MOVEMENT_SPEED, 100, 0);
                 case STRAW_DOLL -> effect(e, MobEffects.POISON, 100, 0);
                 case SPEECH -> effect(e, MobEffects.WEAKNESS, 100, 0);
+                case NANAMI, YUTA -> effect(e, MobEffects.WEAKNESS, 100, 0);
+                case MAKI, TOJI, HAKARI -> effect(e, MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
+                case GETO -> effect(e, MobEffects.POISON, 100, 0);
             }
         }
         if (c.rank() >= 5) {
@@ -414,6 +558,7 @@ public final class Abilities {
                     effect(e, MobEffects.GLOWING, 100, 0);
                 }
                 case SPEECH -> effect(e, MobEffects.DIG_SLOWDOWN, 100, 2);
+                case NANAMI, MAKI, GETO, HAKARI, TOJI, YUTA -> p.heal(amount * 0.05F);
             }
         }
     }
@@ -452,7 +597,7 @@ public final class Abilities {
     }
 
     static boolean valid(ServerPlayer p, LivingEntity e) {
-        return e != p && !(e instanceof Mahoraga) && !(e instanceof GojoNpc) && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
+        return e != p && !(e instanceof Mahoraga) && !(e instanceof GojoNpc) && !(e instanceof NpcCharacter) && e.isAlive() && !e.isSpectator() && !(e instanceof CubeKeeper)
                 && !(e instanceof TamableAnimal pet && pet.isOwnedBy(p));
     }
 
