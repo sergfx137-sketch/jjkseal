@@ -254,6 +254,7 @@ public final class SealManager {
     // ---------- каждый тик ----------
     public static void tick(MinecraftServer server) {
         tickGazes(server);
+        tickDummies(server);
         SealData d = SealData.get(server);
         if (d.sealed == null || !d.sealedIsPlayer || animating) return;
         ServerPlayer p = server.getPlayerList().getPlayer(d.sealed);
@@ -271,6 +272,28 @@ public final class SealManager {
         if (d.sealedTicks % ESCAPE_ROLL == 0) {
             int chance = Mana.escapeChance(Mana.level(p));
             if (chance > 0 && p.getRandom().nextInt(100) < chance) breakOut(p, true);
+        }
+    }
+
+    /** Неподвижные проклятия в кубе для фарма: возвращаются, пока в измерении есть игрок. */
+    private static final int DUMMIES = 6;
+
+    private static void tickDummies(MinecraftServer server) {
+        if (server.getTickCount() % 100 != 0) return;
+        ServerLevel prison = server.getLevel(PRISON);
+        if (prison == null || prison.players().isEmpty()) return;
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(2, 64, 2, 15, 77, 15);
+        int have = prison.getEntitiesOfClass(Curse.class, box, c -> c.getTags().contains("jjk_dummy")).size();
+        for (int i = have; i < DUMMIES; i++) {
+            Curse c = JJKSeal.CURSE.get().create(prison);
+            if (c == null) return;
+            double x = 3.5 + prison.random.nextInt(11);
+            double z = 3.5 + prison.random.nextInt(11);
+            c.moveTo(x, 65, z, prison.random.nextFloat() * 360F, 0);
+            c.setNoAi(true);
+            c.setPersistenceRequired();
+            c.addTag("jjk_dummy");
+            prison.addFreshEntity(c);
         }
     }
 
